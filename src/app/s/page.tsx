@@ -4,6 +4,11 @@ import Link from "next/link";
 
 const BLOB_HOSTNAME = process.env.NEXT_PUBLIC_BLOB_HOSTNAME || "";
 
+function toStr(value: unknown): string {
+  if (Array.isArray(value)) return value[0] || "";
+  return (value as string) || "";
+}
+
 function isValidBlobUrl(url: string): boolean {
   if (!url || !url.startsWith("https://")) return false;
   if (BLOB_HOSTNAME && !url.includes(BLOB_HOSTNAME)) return false;
@@ -13,10 +18,10 @@ function isValidBlobUrl(url: string): boolean {
 export function generateMetadata({
   searchParams,
 }: {
-  searchParams: { img?: string; caption?: string };
+  searchParams: { img?: string | string[]; caption?: string | string[] };
 }): Metadata {
-  const img = searchParams.img || "";
-  const caption = searchParams.caption || "";
+  const img = toStr(searchParams.img);
+  const caption = toStr(searchParams.caption);
 
   const validImg = isValidBlobUrl(img) ? img : "/og-default.png";
   const isCard = validImg.includes("builder-id") || caption.toLowerCase().includes("builder id");
@@ -47,11 +52,13 @@ export function generateMetadata({
 export default function SharePage({
   searchParams,
 }: {
-  searchParams: { img?: string; caption?: string };
+  searchParams: { img?: string | string[]; caption?: string | string[] };
 }) {
-  const img = searchParams.img || "";
-  const caption = searchParams.caption || "";
+  const img = toStr(searchParams.img);
+  const caption = toStr(searchParams.caption);
   const validImg = isValidBlobUrl(img) ? img : "/og-default.png";
+  const isCard = validImg.includes("builder-id") || caption.toLowerCase().includes("builder id");
+  const height = isCard ? 1440 : 1080;
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-hh-green-700 px-6 py-20">
@@ -61,7 +68,7 @@ export default function SharePage({
             src={validImg}
             alt={caption || "HH Goa 2026 graphic"}
             width={1080}
-            height={validImg.includes("builder-id") || caption.toLowerCase().includes("builder id") ? 1440 : 1080}
+            height={height}
             className="w-full"
             priority
           />

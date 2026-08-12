@@ -110,6 +110,8 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   setRawImage: (file) => {
     const prev = get().rawImageUrl;
     if (prev) URL.revokeObjectURL(prev);
+    const prevCropped = get().croppedImageUrl;
+    if (prevCropped) URL.revokeObjectURL(prevCropped);
     const url = URL.createObjectURL(file);
     set({
       rawImageFile: file,

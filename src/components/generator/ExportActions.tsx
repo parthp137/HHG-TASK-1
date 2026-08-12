@@ -71,6 +71,7 @@ export function ExportActions({ canvasRef, filenamePrefix }: ExportActionsProps)
       window.open(tweetUrl, "_blank", "noopener,noreferrer");
       if (navigator.vibrate) navigator.vibrate(10);
     } catch {
+      setShareError("Upload failed — please download and share manually.");
       const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`;
       window.open(tweetUrl, "_blank", "noopener,noreferrer");
       if (navigator.vibrate) navigator.vibrate(10);
