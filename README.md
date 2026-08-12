@@ -1,4 +1,4 @@
-# HH Goa 2026 — Frame & Builder ID Generator
+# HH Goa 2026 Frame / Builder ID Generator
 
 > Upload a photo, get a branded Hacker House Goa 2026 X profile frame or Builder ID card in seconds.
 
