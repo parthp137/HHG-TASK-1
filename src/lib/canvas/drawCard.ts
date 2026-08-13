@@ -138,10 +138,6 @@ export async function drawCard(
   const cardH = height - margin * 2;
   const radius = width * 0.055;
 
-  await document.fonts.load(`900 ${width * 0.075}px "Fraunces"`);
-  await document.fonts.load(`700 ${width * 0.03}px "Space Mono"`);
-  await document.fonts.load(`400 ${width * 0.026}px "Space Mono"`);
-
   ctx.clearRect(0, 0, width, height);
 
   const skyGradient = ctx.createLinearGradient(0, 0, 0, height);
