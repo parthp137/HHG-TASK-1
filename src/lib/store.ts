@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 export type Format = "frame" | "card";
+export type Mode = "solo" | "squad";
 
 export interface CropSettings {
   crop: { x: number; y: number };
@@ -13,18 +14,22 @@ export interface BuilderDetails {
   role: string;
   title: string;
   handle: string;
+  motto: string;
+  squadName: string;
+  teammateName: string;
+  teammateRole: string;
 }
 
-export type RingTheme = "classic" | "night" | "punch";
+export type RingTheme = "sunburst" | "cyber" | "arambol" | "heritage" | "anjuna" | "classic" | "night" | "punch";
 
-export type CardTheme = "sunset" | "beach" | "parchment" | "hhgoa24";
+export type CardTheme = "sunburst" | "arambol" | "cyber" | "heritage" | "anjuna";
 
-export type StickerId = "palm" | "sun" | "stamp" | "starfish";
+export type StickerId = "palm" | "sun" | "stamp" | "starfish" | "wave";
 
 export interface FrameOptions {
   stickers: StickerId[];
   nameOnCollar: string;
-  bgColor: "transparent" | "white" | "green";
+  bgColor: "transparent" | "white" | "green" | "sunset";
 }
 
 export interface StepState {
@@ -34,6 +39,7 @@ export interface StepState {
 
 interface GeneratorState {
   format: Format;
+  mode: Mode;
   rawImageFile: File | null;
   rawImageUrl: string | null;
   croppedImageUrl: string | null;
@@ -42,10 +48,12 @@ interface GeneratorState {
   ringTheme: RingTheme;
   frameOptions: FrameOptions;
   cardTheme: CardTheme;
+  showLanyard: boolean;
   showSamplePreview: boolean;
   showXPreview: boolean;
   step: StepState;
   setFormat: (format: Format) => void;
+  setMode: (mode: Mode) => void;
   setRawImage: (file: File) => void;
   setRawImageUrl: (url: string | null) => void;
   setCroppedImageUrl: (url: string | null) => void;
@@ -54,6 +62,7 @@ interface GeneratorState {
   setRingTheme: (theme: RingTheme) => void;
   setFrameOptions: (options: Partial<FrameOptions>) => void;
   setCardTheme: (theme: CardTheme) => void;
+  setShowLanyard: (show: boolean) => void;
   setShowSamplePreview: (show: boolean) => void;
   setShowXPreview: (show: boolean) => void;
   setStep: (step: StepState) => void;
@@ -69,8 +78,12 @@ const initialCropSettings: CropSettings = {
 const initialBuilderDetails: BuilderDetails = {
   name: "",
   role: "",
-  title: "BUILDER",
+  title: "GOA GROWTH HACKER",
   handle: "",
+  motto: "Less Noise. More Signal.",
+  squadName: "",
+  teammateName: "",
+  teammateRole: "",
 };
 
 const initialFrameOptions: FrameOptions = {
@@ -81,11 +94,12 @@ const initialFrameOptions: FrameOptions = {
 
 const initialStepState: StepState = {
   current: 1,
-  total: 3,
+  total: 5,
 };
 
 export const useGeneratorStore = create<GeneratorState>((set, get) => ({
-  format: "frame",
+  format: "card",
+  mode: "solo",
   rawImageFile: null,
   rawImageUrl: null,
   croppedImageUrl: null,
@@ -93,7 +107,8 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   builderDetails: initialBuilderDetails,
   ringTheme: "classic",
   frameOptions: initialFrameOptions,
-  cardTheme: "sunset",
+  cardTheme: "sunburst",
+  showLanyard: true,
   showSamplePreview: false,
   showXPreview: false,
   step: initialStepState,
@@ -104,9 +119,9 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
         ...initialCropSettings,
         aspect: 1,
       },
-      step: { current: format === "frame" ? 2 : 2, total: 3 },
     });
   },
+  setMode: (mode) => set({ mode }),
   setRawImage: (file) => {
     const prev = get().rawImageUrl;
     if (prev) URL.revokeObjectURL(prev);
@@ -121,7 +136,6 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
         ...initialCropSettings,
         aspect: 1,
       },
-      step: { current: 2, total: 3 },
     });
   },
   setRawImageUrl: (url) =>
@@ -144,6 +158,7 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
       frameOptions: { ...state.frameOptions, ...options },
     })),
   setCardTheme: (cardTheme) => set({ cardTheme }),
+  setShowLanyard: (showLanyard) => set({ showLanyard }),
   setShowSamplePreview: (showSamplePreview) => set({ showSamplePreview }),
   setShowXPreview: (showXPreview) => set({ showXPreview }),
   setStep: (step) => set({ step }),
@@ -152,18 +167,21 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
     if (state.rawImageUrl) URL.revokeObjectURL(state.rawImageUrl);
     if (state.croppedImageUrl) URL.revokeObjectURL(state.croppedImageUrl);
     set({
-      format: "frame",
+      format: "card",
+      mode: "solo",
       rawImageFile: null,
       rawImageUrl: null,
       croppedImageUrl: null,
       cropSettings: initialCropSettings,
       builderDetails: initialBuilderDetails,
-      ringTheme: "classic",
+      ringTheme: "sunburst",
       frameOptions: initialFrameOptions,
-      cardTheme: "sunset",
+      cardTheme: "sunburst",
+      showLanyard: true,
       showSamplePreview: false,
       showXPreview: false,
       step: initialStepState,
     });
   },
 }));
+
