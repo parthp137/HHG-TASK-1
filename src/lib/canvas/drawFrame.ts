@@ -1,133 +1,273 @@
-const RING_THEMES = {
-  classic: { outer: "#F4D35E", inner: "#E63888" },
-  night: { outer: "#F5EFDF", inner: "#1C4735" },
-  punch: { outer: "#E63888", inner: "#F4D35E" },
+import { RingTheme, FrameOptions } from "../store";
+
+const RING_THEMES: Record<string, {
+  name: string;
+  outer: string;
+  inner: string;
+  accent: string;
+  textColor: string;
+}> = {
+  classic: {
+    name: "Classic",
+    outer: "#F4D35E",
+    inner: "#E63888",
+    accent: "#1C4735",
+    textColor: "#0D2820",
+  },
+  night: {
+    name: "Night",
+    outer: "#F5EFDF",
+    inner: "#1C4735",
+    accent: "#0D2820",
+    textColor: "#F5EFDF",
+  },
+  punch: {
+    name: "Punch",
+    outer: "#E63888",
+    inner: "#F4D35E",
+    accent: "#1C4735",
+    textColor: "#F5EFDF",
+  },
+  sunburst: {
+    name: "HH Goa Sunburst",
+    outer: "#F4D35E",
+    inner: "#E63888",
+    accent: "#0D2820",
+    textColor: "#F4D35E",
+  },
+  cyber: {
+    name: "Cyber Beach",
+    outer: "#00F5D4",
+    inner: "#FF007F",
+    accent: "#053027",
+    textColor: "#00F5D4",
+  },
+  arambol: {
+    name: "Arambol Sunset",
+    outer: "#FF758F",
+    inner: "#800F2F",
+    accent: "#FFF0F3",
+    textColor: "#FF758F",
+  },
+  heritage: {
+    name: "Portuguese Coast",
+    outer: "#457B9D",
+    inner: "#E63946",
+    accent: "#1D3557",
+    textColor: "#457B9D",
+  },
+  anjuna: {
+    name: "Anjuna Midnight",
+    outer: "#FFB703",
+    inner: "#FB8500",
+    accent: "#122E23",
+    textColor: "#FFB703",
+  },
 };
-
-export type RingTheme = keyof typeof RING_THEMES;
-
-const FRAME_WIDTH_RATIO = 0.045;
-const INNER_RING_RATIO = 0.01;
-const BRAND_MARK_MAX_RATIO = 0.08;
-
-export interface FrameOptions {
-  stickers: string[];
-  nameOnCollar: string;
-  bgColor: "transparent" | "white" | "green";
-}
 
 export async function drawFrame(
   ctx: CanvasRenderingContext2D,
-  photoDataUrl: string,
-  size: number,
-  ringTheme: RingTheme = "classic",
-  options: FrameOptions = { stickers: ["palm", "sun"], nameOnCollar: "", bgColor: "transparent" }
+  photoDataUrl: string | null,
+  size: number = 1080,
+  ringTheme: RingTheme = "sunburst",
+  options: FrameOptions = { stickers: ["stamp"], nameOnCollar: "HH GOA 2026", bgColor: "transparent" }
 ): Promise<void> {
-  const frameWidth = size * FRAME_WIDTH_RATIO;
-  const innerRingWidth = size * INNER_RING_RATIO;
+  const theme = RING_THEMES[ringTheme] || RING_THEMES.sunburst;
   const center = size / 2;
-  const radius = size / 2 - frameWidth / 2;
-  const innerRadius = radius - frameWidth / 2;
-
-  const theme = RING_THEMES[ringTheme];
-
-  const image = await loadImage(photoDataUrl);
+  const radius = size / 2;
 
   ctx.clearRect(0, 0, size, size);
 
-  if (options.bgColor !== "transparent") {
-    ctx.fillStyle = options.bgColor === "white" ? "#FFFFFF" : "#12332A";
-    ctx.fillRect(0, 0, size, size);
+  // Background Fill Options
+  if (options.bgColor === "white") {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(center, center, radius, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (options.bgColor === "green") {
+    ctx.fillStyle = "#0D2820";
+    ctx.beginPath();
+    ctx.arc(center, center, radius, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (options.bgColor === "sunset") {
+    const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+    bgGrad.addColorStop(0, "#0D2820");
+    bgGrad.addColorStop(0.5, "#E63888");
+    bgGrad.addColorStop(1, "#F4D35E");
+    ctx.fillStyle = bgGrad;
+    ctx.beginPath();
+    ctx.arc(center, center, radius, 0, Math.PI * 2);
+    ctx.fill();
   }
 
+  // Circular Photo Area Ring Radii
+  const outerThickness = size * 0.045;
+  const innerThickness = size * 0.035;
+  const photoRadius = radius - outerThickness - innerThickness;
+
+  // Clip and Draw Photo inside Frame Circle
   ctx.save();
   ctx.beginPath();
-  ctx.arc(center, center, innerRadius, 0, Math.PI * 2);
+  ctx.arc(center, center, photoRadius, 0, Math.PI * 2);
   ctx.clip();
 
-  const cover = getCoverFit(image.width, image.height, size, size);
-  ctx.drawImage(
-    image,
-    cover.sx,
-    cover.sy,
-    cover.sw,
-    cover.sh,
-    cover.dx,
-    cover.dy,
-    cover.dw,
-    cover.dh
-  );
+  let hasDrawnPhoto = false;
+  if (photoDataUrl) {
+    try {
+      const img = await loadImage(photoDataUrl);
+      const cover = getCoverFit(img.width, img.height, photoRadius * 2, photoRadius * 2);
+      ctx.drawImage(
+        img,
+        cover.sx,
+        cover.sy,
+        cover.sw,
+        cover.sh,
+        center - photoRadius + cover.dx,
+        center - photoRadius + cover.dy,
+        cover.dw,
+        cover.dh
+      );
+      hasDrawnPhoto = true;
+    } catch {
+      hasDrawnPhoto = false;
+    }
+  }
+
+  if (!hasDrawnPhoto) {
+    ctx.fillStyle = "#12332A";
+    ctx.fillRect(center - photoRadius, center - photoRadius, photoRadius * 2, photoRadius * 2);
+    ctx.fillStyle = theme.outer;
+    ctx.font = `${size * 0.25}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("👤", center, center - 15);
+  }
   ctx.restore();
 
-  ctx.save();
+  // Inner Ring
   ctx.beginPath();
-  ctx.arc(center, center, radius, 0, Math.PI * 2);
-  ctx.lineWidth = frameWidth;
-  ctx.strokeStyle = theme.outer;
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(center, center, innerRadius + frameWidth / 2, 0, Math.PI * 2);
-  ctx.lineWidth = innerRingWidth;
+  ctx.arc(center, center, photoRadius + innerThickness / 2, 0, Math.PI * 2);
+  ctx.lineWidth = innerThickness;
   ctx.strokeStyle = theme.inner;
   ctx.stroke();
+
+  // Outer Ring
+  ctx.beginPath();
+  ctx.arc(center, center, photoRadius + innerThickness + outerThickness / 2, 0, Math.PI * 2);
+  ctx.lineWidth = outerThickness;
+  ctx.strokeStyle = theme.outer;
+  ctx.stroke();
+
+  // Top Pin Mark Badge at 12 o'clock
+  ctx.save();
+  ctx.translate(center, center - photoRadius - innerThickness - outerThickness / 2);
+  ctx.fillStyle = theme.inner;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.03, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = theme.outer;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.016, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 
-  const markSize = size * BRAND_MARK_MAX_RATIO;
-  const markRadius = radius - frameWidth / 2;
-
-  options.stickers.forEach((sticker, i) => {
-    const angle = (i / options.stickers.length) * Math.PI * 2 - Math.PI / 2;
-    const x = center + Math.cos(angle) * (markRadius - markSize * 0.3);
-    const y = center + Math.sin(angle) * (markRadius - markSize * 0.3);
-
-    if (sticker === "palm") {
-      drawPalmLeaf(ctx, x, y, markSize, theme.inner, angle + Math.PI / 2);
-    } else if (sticker === "sun") {
-      drawSun(ctx, x, y, markSize * 0.6, theme.outer);
-    } else if (sticker === "stamp") {
-      drawGoaDot(ctx, x, y, markSize * 0.7, theme.inner);
-    } else if (sticker === "starfish") {
-      drawStarfish(ctx, x, y, markSize * 0.5, theme.outer);
-    }
-  });
-
-  if (options.nameOnCollar) {
+  // Bottom Collar Arc Text ("YOUR NAME · HH GOA 2026")
+  const collarText = (options.nameOnCollar || "HH GOA 2026").toUpperCase();
+  if (collarText) {
     ctx.save();
-    ctx.translate(center, center);
-    ctx.rotate(Math.PI);
-    ctx.translate(-center, -center);
-    drawTextOnArc(
-      ctx,
-      options.nameOnCollar.toUpperCase(),
-      center,
-      center + frameWidth * 0.3,
-      radius - frameWidth * 0.2,
-      Math.PI * 0.15,
-      Math.PI * 0.85,
-      `bold ${size * 0.025}px "Space Mono", monospace`,
-      theme.outer === "#F5EFDF" || theme.outer === "#F4D35E" ? "#12332A" : "#F5EFDF"
-    );
+    ctx.font = `900 ${size * 0.038}px "Space Mono", monospace`;
+    ctx.fillStyle = theme.textColor;
+    drawArcText(ctx, collarText, center, center, photoRadius + innerThickness + outerThickness * 0.3, Math.PI * 0.5);
     ctx.restore();
   }
 
+  // Sticker Badges on Outer Ring Arc
+  if (options.stickers && options.stickers.length > 0) {
+    const stickerAngleStep = (Math.PI * 0.6) / Math.max(options.stickers.length, 1);
+    const startAngle = Math.PI * 0.7;
+
+    options.stickers.forEach((stickerId, index) => {
+      const angle = startAngle + index * stickerAngleStep;
+      const stickerR = photoRadius + innerThickness + outerThickness / 2;
+      const sx = center + Math.cos(angle) * stickerR;
+      const sy = center + Math.sin(angle) * stickerR;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      drawStickerBadge(ctx, stickerId, size * 0.06, theme.outer, theme.inner);
+      ctx.restore();
+    });
+  }
+}
+
+function drawStickerBadge(
+  ctx: CanvasRenderingContext2D,
+  id: string,
+  badgeSize: number,
+  bgColor: string,
+  borderColor: string
+): void {
   ctx.save();
-  ctx.translate(center, center);
-  ctx.rotate(Math.PI);
-  ctx.translate(-center, -center);
-  drawTextOnArc(
-    ctx,
-    "HH GOA 2026",
-    center,
-    center + frameWidth * 0.3,
-    radius - frameWidth * 0.2,
-    Math.PI * 0.15,
-    Math.PI * 0.85,
-    `bold ${size * 0.028}px "Space Mono", monospace`,
-    theme.outer === "#F5EFDF" || theme.outer === "#F4D35E" ? "#12332A" : "#F5EFDF"
-  );
+  ctx.shadowColor = "rgba(0,0,0,0.4)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 4;
+  ctx.beginPath();
+  ctx.arc(0, 0, badgeSize / 2, 0, Math.PI * 2);
+  ctx.fillStyle = bgColor;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = borderColor;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (id === "stamp") {
+    ctx.fillStyle = "#E63888";
+    ctx.font = `bold ${badgeSize * 0.45}px "Baloo 2", sans-serif`;
+    ctx.fillText("गोवा", 0, 1);
+  } else if (id === "palm") {
+    ctx.font = `${badgeSize * 0.55}px sans-serif`;
+    ctx.fillText("🌴", 0, 0);
+  } else if (id === "sun") {
+    ctx.font = `${badgeSize * 0.55}px sans-serif`;
+    ctx.fillText("☀️", 0, 0);
+  } else if (id === "starfish") {
+    ctx.font = `${badgeSize * 0.55}px sans-serif`;
+    ctx.fillText("⭐", 0, 0);
+  } else if (id === "wave") {
+    ctx.font = `${badgeSize * 0.55}px sans-serif`;
+    ctx.fillText("🌊", 0, 0);
+  }
+}
+
+function drawArcText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  radius: number,
+  centerAngle: number
+): void {
+  const chars = text.split("");
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const totalAngle = (chars.length * 14 * Math.PI) / 180;
+  let startAngle = centerAngle - totalAngle / 2;
+
+  chars.forEach((char, index) => {
+    const charAngle = startAngle + (index * 14 * Math.PI) / 180;
+    const x = cx + Math.cos(charAngle) * radius;
+    const y = cy + Math.sin(charAngle) * radius;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(charAngle + Math.PI / 2);
+    ctx.fillText(char, 0, 0);
+    ctx.restore();
+  });
   ctx.restore();
 }
 
@@ -135,7 +275,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = (e) => reject(e);
+    img.onerror = () => reject(new Error("Failed to load image"));
     img.src = src;
   });
 }
@@ -148,14 +288,8 @@ function getCoverFit(
 ): { sx: number; sy: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number } {
   const imageRatio = iw / ih;
   const canvasRatio = cw / ch;
-  let sx = 0,
-    sy = 0,
-    sw = iw,
-    sh = ih;
-  const dx = 0,
-    dy = 0,
-    dw = cw,
-    dh = ch;
+  let sx = 0, sy = 0, sw = iw, sh = ih;
+  const dx = 0, dy = 0, dw = cw, dh = ch;
 
   if (imageRatio > canvasRatio) {
     sw = ih * canvasRatio;
@@ -166,109 +300,4 @@ function getCoverFit(
   }
 
   return { sx, sy, sw, sh, dx, dy, dw, dh };
-}
-
-function drawTextOnArc(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  centerX: number,
-  centerY: number,
-  radius: number,
-  startAngle: number,
-  endAngle: number,
-  font: string,
-  color: string
-): void {
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "center";
-
-  const chars = text.split("");
-  const totalAngle = endAngle - startAngle;
-  const anglePerChar = totalAngle / chars.length;
-
-  chars.forEach((char, i) => {
-    const angle = startAngle + anglePerChar * i + anglePerChar / 2;
-    const x = centerX + Math.cos(angle) * radius;
-    const y = centerY + Math.sin(angle) * radius;
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle + Math.PI / 2);
-    ctx.fillText(char, 0, 0);
-    ctx.restore();
-  });
-}
-
-function drawPalmLeaf(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-  rotation: number
-): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rotation);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, -size / 2);
-  ctx.bezierCurveTo(size * 0.3, -size * 0.3, size * 0.3, size * 0.1, 0, size / 2);
-  ctx.bezierCurveTo(-size * 0.3, size * 0.1, -size * 0.3, -size * 0.3, 0, -size / 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawSun(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-  ctx.fill();
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2;
-    const innerR = size / 2;
-    const outerR = size * 0.8;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(angle) * innerR, Math.sin(angle) * innerR);
-    ctx.lineTo(Math.cos(angle) * outerR, Math.sin(angle) * outerR);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = size * 0.08;
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawGoaDot(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawStarfish(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
-    const outerX = Math.cos(angle) * size / 2;
-    const outerY = Math.sin(angle) * size / 2;
-    const innerAngle = angle + Math.PI / 5;
-    const innerX = Math.cos(innerAngle) * size / 4;
-    const innerY = Math.sin(innerAngle) * size / 4;
-    if (i === 0) ctx.moveTo(outerX, outerY);
-    else ctx.lineTo(outerX, outerY);
-    ctx.lineTo(innerX, innerY);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
 }
