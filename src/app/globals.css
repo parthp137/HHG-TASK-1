@@ -18,7 +18,8 @@
   --font-mono: var(--font-space-mono);
   --font-baloo-2: var(--font-baloo-2);
 
-  --shadow-stamp: 4px 4px 0px rgba(0,0,0,0.25);
+  --shadow-stamp: 4px 4px 0px rgba(0,0,0,0.35);
+  --shadow-stamp-lg: 8px 8px 0px #E63888;
 }
 
 .font-display {
@@ -29,6 +30,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 ::selection {
@@ -38,10 +40,11 @@ body {
 
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #12332A;
+  background: #0D2820;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -55,18 +58,28 @@ body {
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+  50% { transform: translateY(-16px); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.08); }
 }
 
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes palm-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes palm-sway-reverse {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-5deg); }
+}
+
+@keyframes cloud-move {
+  0% { transform: translateX(-10%); }
+  50% { transform: translateX(10%); }
+  100% { transform: translateX(-10%); }
 }
 
 @keyframes wave-move {
@@ -79,65 +92,53 @@ body {
 }
 
 .animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
+  animation: pulse-glow 4s ease-in-out infinite;
 }
 
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 8s ease infinite;
+.animate-palm {
+  transform-origin: bottom center;
+  animation: palm-sway 7s ease-in-out infinite;
+}
+
+.animate-palm-reverse {
+  transform-origin: bottom center;
+  animation: palm-sway-reverse 8s ease-in-out infinite;
+}
+
+.animate-cloud {
+  animation: cloud-move 28s ease-in-out infinite;
+}
+
+.bg-dot-pattern {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 14px 14px;
 }
 
 .bg-grid-pattern {
   background-image: 
-    linear-gradient(rgba(244, 211, 94, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(244, 211, 94, 0.03) 1px, transparent 1px);
-  background-size: 50px 50px;
+    linear-gradient(rgba(244, 211, 94, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 211, 94, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-.bg-noise {
-  position: relative;
+.card-3d-perspective {
+  perspective: 1200px;
 }
 
-.bg-noise::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  opacity: 0.03;
+.card-3d-wrapper {
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+}
+
+.holographic-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(244, 211, 94, 0.25) 50%,
+    rgba(230, 56, 136, 0.2) 75%,
+    rgba(255, 255, 255, 0) 100%
+  );
   pointer-events: none;
-  z-index: 1;
 }
 
-.wave-bg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 200px;
-  background: linear-gradient(to top, rgba(244, 211, 94, 0.1), transparent);
-  animation: wave-move 20s linear infinite;
-}
-
-.wave-bg::before,
-.wave-bg::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  background: inherit;
-  animation: inherit;
-}
-
-.wave-bg::before {
-  opacity: 0.5;
-  animation-delay: -5s;
-  animation-duration: 25s;
-}
-
-.wave-bg::after {
-  opacity: 0.3;
-  animation-delay: -10s;
-  animation-duration: 30s;
-}
