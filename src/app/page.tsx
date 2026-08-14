@@ -19,260 +19,199 @@ import { CardThemeSelector } from "@/components/generator/CardThemeSelector";
 import { SamplePreviewToggle } from "@/components/generator/SamplePreviewToggle";
 import { XPreviewMockup } from "@/components/generator/XPreviewMockup";
 import { useGeneratorStore } from "@/lib/store";
+import { Sparkles, ArrowRight, ShieldCheck, Zap } from "lucide-react";
 
-const CropStage = dynamic(() => import("@/components/generator/CropStage").then((mod) => mod.CropStage), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-[360px] items-center justify-center rounded-2xl bg-hh-green-900/40 md:h-[420px]">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-hh-yellow border-t-transparent" />
-    </div>
-  ),
-});
+const CropStage = dynamic(
+  () => import("@/components/generator/CropStage").then((mod) => mod.CropStage),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[360px] items-center justify-center rounded-2xl bg-white/5 backdrop-blur-xl md:h-[420px]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-hh-yellow border-t-transparent" />
+      </div>
+    ),
+  }
+);
 
 export default function Home() {
   const format = useGeneratorStore((state) => state.format);
   const rawImageUrl = useGeneratorStore((state) => state.rawImageUrl);
-  const croppedImageUrl = useGeneratorStore((state) => state.croppedImageUrl);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-grid-pattern" style={{ background: "linear-gradient(to bottom, #12332A 0%, #0D2820 40%, #1C4735 70%, #F4D35E 100%)" }}>
-      <div className="fixed inset-0 -z-30">
-        <HeroIllustration />
-      </div>
+    <main className="relative min-h-screen overflow-x-hidden bg-[#041612] text-white">
+      {/* Dynamic Background Atmosphere */}
+      <HeroIllustration />
       <AnimatedBackground />
       <CursorGlow />
       <GrainOverlay />
 
-      <div className="fixed inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-hh-yellow/10 blur-3xl animate-pulse-glow" />
-        <div className="absolute top-1/3 -left-40 h-80 w-80 rounded-full bg-hh-pink/8 blur-3xl animate-pulse-glow" style={{ animationDelay: "1.5s" }} />
-        <div className="absolute bottom-20 right-1/4 h-72 w-72 rounded-full bg-hh-yellow/8 blur-3xl animate-pulse-glow" style={{ animationDelay: "3s" }} />
-        <div className="absolute top-1/2 left-1/3 h-64 w-64 rounded-full bg-hh-green-300/8 blur-3xl animate-pulse-glow" style={{ animationDelay: "2s" }} />
-      </div>
-
-      <nav className="sticky top-0 z-50 flex items-center justify-between border-b border-hh-yellow/20 bg-hh-green-900/80 px-6 py-4 backdrop-blur-md">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="font-mono text-sm font-bold tracking-widest text-hh-yellow"
-        >
-          HH GOA STUDIO
-        </motion.div>
-        <div className="flex items-center gap-6">
-          <a
-            href="https://hhgoa.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-block font-mono text-sm font-medium tracking-wide text-hh-cream/80 hover:text-hh-yellow transition-colors"
-          >
-            hhgoa.com
-          </a>
-          <motion.a
-            href="#generator"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="rounded-full bg-hh-yellow px-5 py-3 font-mono text-sm font-bold tracking-wide text-hh-green-900 shadow-stamp hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.25)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hh-green-900 focus-visible:ring-offset-2 focus-visible:ring-offset-hh-green-900"
-          >
-            Get Started
-          </motion.a>
-        </div>
-      </nav>
-
-      <section className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-6 py-20">
-        <div className="relative z-10 max-w-5xl mx-auto text-center">
-          <div className="relative mb-6 inline-block">
-            <motion.div
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-hh-yellow/30 bg-hh-yellow/10 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-hh-yellow"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-hh-yellow opacity-75 animate-ping" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-hh-yellow" />
-              </span>
-              2:47 pm Studio
-            </motion.div>
-
-            <motion.h1
-              className="font-display font-black leading-[0.85] tracking-tighter text-hh-yellow"
-              style={{ fontSize: "clamp(2.5rem, 10vw, 7rem)" }}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              HACKER HOUSE
-            </motion.h1>
-            <motion.h1
-              className="font-display font-black leading-[0.85] tracking-tighter text-hh-yellow"
-              style={{ fontSize: "clamp(2.5rem, 10vw, 7rem)" }}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              GOA
-            </motion.h1>
-
-            <motion.div
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12"
-              initial={{ scale: 0, rotate: -45 }}
-              animate={{ scale: 1, rotate: -12 }}
-              transition={{ duration: 0.5, delay: 0.6, type: "spring" }}
-            >
-              <GoaStamp className="scale-125 md:scale-150" />
-            </motion.div>
-          </div>
-
-          <motion.p
-            className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-hh-cream/90"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-          >
-            Goa, India · 28–31 Oct 2026
-          </motion.p>
-
-          <motion.p
-            className="mt-4 max-w-xl mx-auto font-mono text-sm leading-relaxed text-hh-cream/80"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1 }}
-          >
-            Less Noise. More Signal. Upload a photo, get your Builder ID or PFP frame in seconds.
-          </motion.p>
-
+      {/* Glassmorphic Sticky Header Bar */}
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#041612]/80 px-4 py-3.5 backdrop-blur-2xl sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
           <motion.div
-            className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.2 }}
+            initial={{ opacity: 0, x: -15 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-center gap-2.5 font-mono text-sm font-black tracking-widest text-hh-yellow"
           >
-            <motion.a
-              href="#generator"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-full sm:w-auto rounded-lg bg-hh-yellow px-8 py-4 font-mono text-sm font-bold uppercase tracking-wider text-hh-green-900 shadow-stamp hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.25)] transition-all"
-            >
-              Make my PFP Frame
-            </motion.a>
-            <motion.a
-              href="#generator"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-full sm:w-auto rounded-lg bg-hh-cream px-8 py-4 font-mono text-sm font-bold uppercase tracking-wider text-hh-green-900 shadow-stamp hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.25)] transition-all"
-            >
-              Make my Builder ID
-            </motion.a>
-          </motion.div>
-        </div>
-      </section>
-
-      <section
-        id="generator"
-        className="relative border-t border-hh-yellow/20 bg-hh-green-900/40 backdrop-blur-sm px-6 py-20"
-      >
-        <div className="mx-auto max-w-2xl">
-          <motion.div
-            className="text-center mb-10"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-hh-cream/60">
-              Build yours
-            </p>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-hh-yellow/30 bg-hh-yellow/10">
+              <Zap className="h-4 w-4 text-hh-yellow" />
+            </div>
+            <span>HH GOA 2026 STUDIO</span>
           </motion.div>
 
-          <ErrorBoundary>
-            <motion.div
-              className="space-y-6"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <div className="flex flex-col items-center gap-4">
-                <FormatToggle />
-                <StepIndicator />
-              </div>
-
-              <UploadZone />
-
-              {rawImageUrl && <CropStage />}
-
-              {format === "frame" ? (
-                <>
-                  <FrameCustomizer />
-                  <FramePreview />
-                  <SamplePreviewToggle />
-                  <XPreviewMockup />
-                </>
-              ) : (
-                <>
-                  <BuilderForm />
-                  <CardThemeSelector />
-                  <CardPreview />
-                </>
-              )}
-
-              {!rawImageUrl && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-hh-cream/30 bg-hh-green-900/30 px-6 py-16 text-center"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-12 w-12 text-hh-cream/40"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-                    <path d="M12 13v8" />
-                    <path d="m8 17 4-4 4 4" />
-                  </svg>
-                  <p className="font-mono text-sm font-medium text-hh-cream/60">
-                    Upload a photo above to see your {format === "card" ? "Builder ID" : "frame"} appear here
-                  </p>
-                </motion.div>
-              )}
-
-              {rawImageUrl && !croppedImageUrl && (
-                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-hh-cream/20 bg-hh-green-900/20 px-6 py-12 text-center">
-                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-hh-yellow border-t-transparent" />
-                  <p className="font-mono text-sm font-medium text-hh-cream/60">
-                    Preparing your photo…
-                  </p>
-                </div>
-              )}
-            </motion.div>
-          </ErrorBoundary>
-        </div>
-      </section>
-
-      <footer className="relative border-t border-hh-yellow/20 bg-hh-green-900/40 backdrop-blur-sm px-6 py-8 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="font-mono text-xs font-medium tracking-wide text-hh-cream/50">
-            Built for{" "}
+          <div className="flex items-center gap-4">
             <a
               href="https://hhgoa.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-hh-yellow underline decoration-hh-yellow/30 underline-offset-4 hover:text-hh-yellow"
+              className="hidden font-mono text-xs font-semibold tracking-wider text-white/70 hover:text-hh-yellow transition sm:inline-block"
             >
-              HH Goa 2026
+              hhgoa.com ↗
             </a>
-          </p>
-          <p className="mt-2 font-mono text-xs text-hh-cream/30">
-            2:47 pm Studio
-          </p>
+            <a
+              href="https://hacker-house-goa-2026.devfolio.co/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-hh-pink px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-stamp hover:bg-hh-pink-dark transition"
+            >
+              Devfolio Apply
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Showcase Header Section */}
+      <section className="relative px-4 py-10 sm:px-8 lg:py-14">
+        <div className="mx-auto max-w-6xl">
+          <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 shadow-[0_30px_90px_rgba(0,0,0,0.6)] backdrop-blur-2xl sm:p-10 lg:p-12">
+            
+            {/* Ambient Background Glow inside Card */}
+            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-hh-yellow/10 blur-3xl" />
+            <div className="pointer-events-none absolute -left-20 -bottom-20 h-72 w-72 rounded-full bg-hh-pink/10 blur-3xl" />
+
+            {/* Top Status Pill & Date Header */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.25em] text-hh-yellow">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-hh-yellow opacity-75 animate-ping" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-hh-yellow" />
+                </span>
+                <span>GOA, INDIA · 28–31 OCT 2026</span>
+              </div>
+              <div className="flex items-center gap-2 font-mono text-xs text-white/60">
+                <ShieldCheck className="h-3.5 w-3.5 text-hh-yellow" />
+                <span>Official #FrameInGoa Generator</span>
+              </div>
+            </div>
+
+            {/* Main Display Headline Grid */}
+            <div className="relative z-10 mt-8 grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+              <div>
+                <motion.div
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <h1 className="font-display font-black uppercase leading-[0.82] tracking-tight text-white text-[clamp(3.2rem,11vw,7.2rem)]">
+                    HACKER HOUSE
+                  </h1>
+                  <div className="mt-2 flex items-center gap-4">
+                    <h2 className="font-display font-black uppercase leading-[0.82] tracking-tight text-hh-yellow text-[clamp(3.2rem,11vw,7.2rem)]">
+                      GOA 2026
+                    </h2>
+                    <div className="-rotate-12 transform">
+                      <GoaStamp className="scale-110 sm:scale-125" />
+                    </div>
+                  </div>
+                </motion.div>
+
+                <p className="mt-6 max-w-xl font-mono text-sm leading-relaxed text-white/80 sm:text-base">
+                  <strong className="text-hh-yellow">Less Noise. More Signal.</strong> Design your custom 3D Builder Pass or PFP Overlay for Hacker House Goa 2026.
+                </p>
+              </div>
+
+              {/* Right Feature Highlight Box */}
+              <div className="rounded-2xl border border-white/10 bg-black/40 p-5 shadow-xl backdrop-blur-xl">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-hh-yellow">
+                    Your Pass to Paradise
+                  </span>
+                  <Sparkles className="h-4 w-4 text-hh-yellow" />
+                </div>
+                <p className="mt-2.5 font-mono text-xs leading-relaxed text-white/70">
+                  Generate your official builder badge or squad overlay in seconds. Pure client-side Canvas rendering.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className="rounded-full bg-hh-yellow/15 border border-hh-yellow/40 px-3 py-1 font-mono text-[10px] font-bold uppercase text-hh-yellow">
+                    500 Elite Builders
+                  </span>
+                  <span className="rounded-full bg-white/5 border border-white/20 px-3 py-1 font-mono text-[10px] font-bold uppercase text-white/80">
+                    #FrameInGoa
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* Main Studio Section (2-Column Grid) */}
+      <section id="generator" className="relative px-4 py-6 sm:px-8 lg:py-10">
+        <div className="mx-auto max-w-6xl">
+          <ErrorBoundary>
+            <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+              
+              {/* Left Column: Form Controls */}
+              <div className="space-y-6">
+                <FormatToggle />
+                <StepIndicator />
+                <UploadZone />
+
+                {rawImageUrl && <CropStage />}
+
+                {format === "frame" ? (
+                  <>
+                    <FrameCustomizer />
+                    <SamplePreviewToggle />
+                    <XPreviewMockup />
+                  </>
+                ) : (
+                  <>
+                    <BuilderForm />
+                    <CardThemeSelector />
+                  </>
+                )}
+              </div>
+
+              {/* Right Column: ALWAYS Live 3D Preview */}
+              <div className="lg:sticky lg:top-20 space-y-6">
+                {format === "card" ? <CardPreview /> : <FramePreview />}
+              </div>
+
+            </div>
+          </ErrorBoundary>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="relative border-t border-white/10 bg-[#020d0a] px-4 py-10 sm:px-8">
+        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-white/50 text-center sm:text-left">
+          <div>
+            <p className="text-white/80 font-bold">HACKER HOUSE GOA 2026</p>
+            <p className="mt-1">Less Noise. More Signal. · Goa, India</p>
+          </div>
+          <div>
+            <p>2:47 PM Studio</p>
+            <p className="mt-1">
+              Built for{" "}
+              <a href="https://hhgoa.com" target="_blank" rel="noopener noreferrer" className="text-hh-yellow underline">
+                HH Goa Open Trials #FrameInGoa
+              </a>
+            </p>
+          </div>
         </div>
       </footer>
-    </div>
+    </main>
   );
 }

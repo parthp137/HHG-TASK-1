@@ -8,19 +8,18 @@ export function CursorGlow() {
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (glowRef.current) {
-        glowRef.current.style.left = `${e.clientX - 150}px`;
-        glowRef.current.style.top = `${e.clientY - 150}px`;
+        glowRef.current.style.transform = `translate3d(${e.clientX - 150}px, ${e.clientY - 150}px, 0)`;
       }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
   return (
     <div
       ref={glowRef}
-      className="pointer-events-none fixed inset-0 -z-10 h-[300px] w-[300px] rounded-full bg-hh-yellow/5 blur-3xl transition-all duration-300"
+      className="pointer-events-none fixed top-0 left-0 -z-10 h-[300px] w-[300px] rounded-full bg-hh-yellow/8 blur-3xl transition-transform duration-75 ease-out"
       aria-hidden="true"
     />
   );
