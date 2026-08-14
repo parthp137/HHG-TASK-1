@@ -1,44 +1,62 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGeneratorStore } from "@/lib/store";
 import { drawFrame } from "@/lib/canvas/drawFrame";
 import { ExportActions } from "./ExportActions";
-import { cn } from "@/lib/utils";
-
-const RING_OPTIONS = [
-  { value: "classic" as const, label: "Classic" },
-  { value: "night" as const, label: "Night" },
-  { value: "punch" as const, label: "Punch" },
-];
 
 export function FramePreview() {
-  const { croppedImageUrl, format, ringTheme, setRingTheme, frameOptions } = useGeneratorStore();
+  const { croppedImageUrl, format, ringTheme, frameOptions } = useGeneratorStore();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
+  // 3D tilt state
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, sheenX: 50, sheenY: 50 });
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const px = x / rect.width;
+    const py = y / rect.height;
+
+    const ry = (px - 0.5) * 22; // max 11 deg y-axis
+    const rx = (0.5 - py) * 22; // max 11 deg x-axis
+
+    setTilt({
+      rx,
+      ry,
+      sheenX: Math.round(px * 100),
+      sheenY: Math.round(py * 100),
+    });
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setTilt({ rx: 0, ry: 0, sheenX: 50, sheenY: 50 });
+  }, []);
 
   useEffect(() => {
-    if (format !== "frame" || !croppedImageUrl || !canvasRef.current) return;
+    if (format !== "frame" || !canvasRef.current) return;
 
     let cancelled = false;
     setIsDrawing(true);
-    setError(null);
 
     drawFrame(canvasRef.current.getContext("2d")!, croppedImageUrl, 1080, ringTheme, frameOptions)
       .then(() => {
         if (!cancelled) {
           setIsDrawing(false);
           setHasDrawn(true);
-          if (navigator.vibrate) navigator.vibrate(10);
         }
       })
-      .catch(() => {
+      .catch((err) => {
+        console.error("Frame render error:", err);
         if (!cancelled) {
           setIsDrawing(false);
-          setError("Something went wrong drawing your frame. Try a different photo.");
+          setHasDrawn(true);
         }
       });
 
@@ -47,83 +65,76 @@ export function FramePreview() {
     };
   }, [croppedImageUrl, ringTheme, format, frameOptions]);
 
-  if (format !== "frame" || !croppedImageUrl) return null;
+  if (format !== "frame") return null;
 
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="w-full"
+      transition={{ duration: 0.3 }}
+      className="relative z-10 w-full space-y-4 rounded-2xl border border-white/15 bg-white/[0.04] p-4 shadow-2xl backdrop-blur-2xl sm:p-6"
     >
-      <div className="flex flex-col items-center gap-6">
-        <div className="relative">
+      <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-hh-yellow">
+            Step 4 · Live Preview
+          </p>
+          <h3 className="font-mono text-base font-black uppercase text-white sm:text-lg">
+            PFP Frame Preview
+          </h3>
+        </div>
+      </div>
+
+      {/* 3D Tilt Frame Wrapper */}
+      <div className="card-3d-perspective relative flex flex-col items-center py-4">
+        <div
+          ref={containerRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="card-3d-wrapper relative w-full max-w-[360px] cursor-grab active:cursor-grabbing"
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          }}
+        >
+          {/* Specular Light Overlay */}
+          <div
+            className="pointer-events-none select-none absolute inset-0 z-10 rounded-full transition-opacity duration-300"
+            style={{
+              background: `radial-gradient(circle at ${tilt.sheenX}% ${tilt.sheenY}%, rgba(255,255,255,0.3) 0%, rgba(244,211,94,0.18) 40%, transparent 70%)`,
+              opacity: tilt.rx !== 0 || tilt.ry !== 0 ? 0.9 : 0.2,
+            }}
+          />
+
           <AnimatePresence mode="wait">
             {isDrawing && !hasDrawn ? (
               <motion.div
                 key="skeleton"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex h-[420px] w-[420px] max-w-full items-center justify-center"
+                className="flex aspect-square w-full items-center justify-center rounded-full bg-black/40"
               >
-                <div className="h-32 w-32 animate-pulse rounded-full bg-hh-green-500/40" />
-              </motion.div>
-            ) : error ? (
-              <motion.div
-                key="error"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="flex h-[420px] w-[420px] max-w-full items-center justify-center"
-              >
-                <div className="rounded-xl border border-red-500/60 bg-red-500/10 p-6 text-center">
-                  <p className="font-mono text-sm text-red-200">{error}</p>
-                </div>
+                <div className="h-12 w-12 animate-spin rounded-full border-2 border-hh-yellow border-t-transparent" />
               </motion.div>
             ) : (
-              <motion.canvas
-                key="canvas"
+              <canvas
                 ref={canvasRef}
                 width={1080}
                 height={1080}
-                className="w-full max-w-[420px] aspect-square rounded-full shadow-stamp"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25 }}
-                whileHover={{ scale: 1.02 }}
+                className="w-full aspect-square rounded-full shadow-[0_20px_60px_rgba(0,0,0,0.6)] border border-white/20"
               />
             )}
           </AnimatePresence>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-hh-cream/60">
-            Ring color
-          </span>
-          <div className="flex items-center rounded-full border border-hh-cream/30 bg-hh-green-900/50 p-1">
-            {RING_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setRingTheme(option.value)}
-                className={cn(
-                  "rounded-full px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hh-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-hh-green-900",
-                  ringTheme === option.value
-                    ? "bg-hh-yellow text-hh-green-900 shadow-stamp"
-                    : "text-hh-cream/70 hover:text-hh-cream"
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
+      <p className="text-center font-mono text-[11px] text-white/60">
+        Hover/drag frame to experience 3D holographic sheen physics.
+      </p>
 
-        <p className="text-center font-mono text-xs leading-relaxed text-hh-cream/60">
-          Your final PFP — ready to post.
+      {/* Step 5 Export Actions */}
+      <div className="relative z-20 pt-2 border-t border-white/10">
+        <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-hh-yellow text-center">
+          Step 5 · Download & Share
         </p>
-
-        <ExportActions canvasRef={canvasRef} filenamePrefix="hh-goa-frame" />
+        <ExportActions canvasRef={canvasRef} filenamePrefix="hh-goa-pfp-frame" />
       </div>
     </motion.div>
   );
